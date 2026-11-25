@@ -22,6 +22,43 @@ export interface ISynthesisHistoryProps {
   reverse: boolean;
 }
 
+function Table(props: {
+  name: string;
+  columns: ColumnDef<Node>[];
+  history: Node[];
+}) {
+  const table = useReactTable({
+    data: props.history,
+    columns: props.columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  if (props.history.length === 0)
+    return (
+      <small>
+        <pre style={style}>{props.name}: NOTHING</pre>
+      </small>
+    );
+  return (
+    <small style={style}>
+      <pre className="squeze h5">{props.name}</pre>
+      <table>
+        <tbody>
+          {table.getRowModel().rows.map((row) => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <br />
+    </small>
+  );
+}
 export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   const appContext = useContext(AppContext) as IAppContext;
   const [synthesisHistory, setHistory] = useState<Node[]>();
@@ -42,44 +79,6 @@ export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
       })
       .catch((err: AxiosError) => console.log(err));
   }, [appContext.selectedSid, props.reverse]);
-
-  function Table(props: {
-    name: string;
-    columns: ColumnDef<Node>[];
-    history: Node[];
-  }) {
-    const table = useReactTable({
-      data: props.history,
-      columns: props.columns,
-      getCoreRowModel: getCoreRowModel(),
-    });
-
-    if (props.history.length === 0)
-      return (
-        <small>
-          <pre style={style}>{props.name}: NOTHING</pre>
-        </small>
-      );
-    return (
-      <small style={style}>
-        <pre className="squeze h5">{props.name}</pre>
-        <table>
-          <tbody>
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <br />
-      </small>
-    );
-  }
 
   function stepNumber(row: Row) {
     return props.reverse && synthesisHistory

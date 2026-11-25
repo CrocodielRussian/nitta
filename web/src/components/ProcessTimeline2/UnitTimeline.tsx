@@ -118,7 +118,7 @@ export const UnitTimeline: FC<Props> = ({
         const idx = flatUnits.findIndex((u) =>
           u.unit.functions?.some((f) => f.label === func.label),
         );
-        return idx < 0 ? 0 : idx;
+        return Math.max(idx, 0);
       },
       scale,
     );
