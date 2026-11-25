@@ -21,7 +21,6 @@ import NITTA.Model.Microarchitecture.Config as Conf
 import Test.Tasty (testGroup)
 import Test.Tasty.HUnit
 
-
 tests =
     testGroup
         "Configuration parsing"
@@ -41,7 +40,7 @@ tests =
             "fx32.32" @=? T.unpack (valueType conf)
             2 @=? M.size (fromJust $ library conf)
             32 @=? Conf.size fram
-            Just True @=? Conf.sRight shift 
+            Just True @=? Conf.sRight shift
             4 @=? Conf.pipeline div_
             "mosi" @=? T.unpack (mosi spi)
             "miso" @=? T.unpack (miso spi)
