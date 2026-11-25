@@ -19,12 +19,12 @@ export const SynthesisGraph: FC = () => {
 
   const buttonAttrs = {
     className: "btn btn-sm mr-3",
-    variant: "link" as any,
+    variant: "link" as const,
   };
 
-  const expandSynthesisGraphView = () => setHeight(height + step);
+  const _expandSynthesisGraphView = () => setHeight(height + step);
 
-  const reduceSynthesisGraphView = () =>
+  const _reduceSynthesisGraphView = () =>
     height > minHeight ? setHeight(height - step) : null;
 
   const backNavigation = () => {

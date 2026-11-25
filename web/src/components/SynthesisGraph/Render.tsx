@@ -58,7 +58,7 @@ export const SynthesisGraphRender: FC = () => {
 
       return {
         sid: label.sid,
-        name: reLastSid.exec(label.sid)![0] + " " + label.decsionType,
+        name: `${reLastSid.exec(label.sid)?.[0]} ${label.decsionType}`,
         isProcessed: label.isProcessed,
         isTerminal: label.isTerminal,
         decsionType: label.decsionType,
@@ -163,7 +163,7 @@ export const SynthesisGraphRender: FC = () => {
       ) {
         const moreNode: Node = {
           name: `...and ${hiddenChildrenCount} more`,
-          sid: null as any,
+          sid: "",
           isTerminal: false,
           isProcessed: false,
           decsionType: "",
@@ -191,7 +191,7 @@ export const SynthesisGraphRender: FC = () => {
     return mapped.filter((n) => !n.isHidden);
   }, [dataGraph, hiddenNodes, processHiddenChildren]);
 
-  const renderNode = (props: any) => {
+  const renderNode = (props: { nodeDatum: unknown }) => {
     const datum = props.nodeDatum as Node;
     if (datum.isHidden) return;
     let color = "white";
@@ -210,24 +210,22 @@ export const SynthesisGraphRender: FC = () => {
         {datum.sid ? (
           <>
             {datum.allChildrenCount && datum.allChildrenCount > 0 && (
-              <>
-                <text
-                  x="-25"
-                  y="0"
-                  fill="black"
-                  fontSize="16"
-                  fontWeight="bold"
-                  strokeWidth="0"
-                  cursor="pointer"
-                  onClick={(e) => handleNodeButtonClick(datum, e as any)}
-                  role="treeitem"
-                  tabIndex={0}
-                >
-                  {datum.hiddenChildrenCount === datum.allChildrenCount
-                    ? "+"
-                    : "-"}
-                </text>
-              </>
+              <text
+                x="-25"
+                y="0"
+                fill="black"
+                fontSize="16"
+                fontWeight="bold"
+                strokeWidth="0"
+                cursor="pointer"
+                onClick={(e) => handleNodeButtonClick(datum, e)}
+                role="treeitem"
+                tabIndex={0}
+              >
+                {datum.hiddenChildrenCount === datum.allChildrenCount
+                  ? "+"
+                  : "-"}
+              </text>
             )}
             <circle
               r="10"
@@ -244,7 +242,7 @@ export const SynthesisGraphRender: FC = () => {
           strokeWidth="1"
           x="20"
           cursor="pointer"
-          onClick={(e) => handleNodeTitleClick(datum.sid, e as any)}
+          onClick={(e) => handleNodeTitleClick(datum.sid, e)}
           role="treeitem"
           tabIndex={0}
         >

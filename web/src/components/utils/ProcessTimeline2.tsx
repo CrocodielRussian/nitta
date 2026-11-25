@@ -1,7 +1,7 @@
 import type React from "react";
-import { useCallback } from "react";
 import type { ProcessTimelines, TimelinePoint } from "services/gen/types";
 import type { ProcessData } from "services/HaskellApiService";
+import type { Color } from "../../utils/color";
 import type { InstructionPosition } from "./ArrowWithLabel";
 
 export enum LabelPosition {
@@ -144,7 +144,7 @@ export function parseProcessData(
     if (timeline.timelineViewpoint.level === "INST") {
       timeline.timelinePoints.forEach((pointGroup: TimelinePoint<number>[]) => {
         pointGroup.forEach((point) => {
-          let funcFound = 0;
+          let _funcFound = 0;
           for (const [, f] of functionsMap) {
             if (f.lowerPIDs.has(point.pID) && f.component === component) {
               const upperPIDs = getOneLevelUpperPIDs(
@@ -193,7 +193,7 @@ export function parseProcessData(
                 outputPosition: LabelPosition.None,
               };
               f.instructions.push(i);
-              funcFound += 1;
+              _funcFound += 1;
             }
           }
         });
@@ -243,7 +243,7 @@ export function parseProcessData(
 
     let maxArrowTextWidth = 0;
     f.instructions.forEach((instr) => {
-      instr.sendsOutputsToPIDs.forEach((targetId, variableName) => {
+      instr.sendsOutputsToPIDs.forEach((_targetId, variableName) => {
         const arrowTextWidth = estimateArrowTextWidth(variableName);
         maxArrowTextWidth = Math.max(maxArrowTextWidth, arrowTextWidth);
       });
@@ -308,17 +308,17 @@ export function parseProcessData(
       const u: Unit = { name: f.component, functions: [f], subunits: null };
       unitsMap.set(f.component, u);
     } else {
-      unitsMap.get(f.component)!.functions!.push(f);
+      unitsMap.get(f.component)?.functions?.push(f);
     }
   });
 
   unitsMap.forEach((u) => {
     if (u.name.includes("fram")) {
       const subunitsMap = new Map<string, Unit>();
-      u.functions!.forEach((f) => {
+      u.functions?.forEach((f) => {
         let subunitName: string | undefined;
         f.instructions.forEach((i) => {
-          subunitName = "#" + i.label.charAt(i.label.length - 1);
+          subunitName = `#${i.label.charAt(i.label.length - 1)}`;
         });
         if (subunitName === undefined) return;
         if (!subunitsMap.has(subunitName)) {
@@ -329,7 +329,7 @@ export function parseProcessData(
           };
           subunitsMap.set(subunitName, subunit);
         } else {
-          subunitsMap.get(subunitName)!.functions!.push(f);
+          subunitsMap.get(subunitName)?.functions?.push(f);
         }
       });
       u.functions = null;
@@ -417,33 +417,29 @@ export const assignInputOutputPositions = (
     f.instructions.forEach((i) => {
       i.inputs.forEach((inp) => {
         const targetInstructionPID = i.receiveInputsFromPIDs.get(inp);
+        const targetColumn =
+          targetInstructionPID === undefined
+            ? null
+            : getInstructionColumnByPID(targetInstructionPID, functions);
         let inputPosition: LabelPosition;
-        if (
-          targetInstructionPID === undefined ||
-          getInstructionColumnByPID(targetInstructionPID, functions) === null
-        ) {
+        if (targetColumn === null) {
           inputPosition = LabelPosition.Left;
         } else {
-          inputPosition = getArrowLabelPosition(
-            f.column,
-            getInstructionColumnByPID(targetInstructionPID, functions)!,
-          );
+          inputPosition = getArrowLabelPosition(f.column, targetColumn);
         }
         i.inputPositions.set(inp, inputPosition);
       });
       i.outputs.forEach((outp) => {
         const targetInstructionPID = i.sendsOutputsToPIDs.get(outp);
+        const targetColumn =
+          targetInstructionPID === undefined
+            ? null
+            : getInstructionColumnByPID(targetInstructionPID, functions);
         let outputPosition: LabelPosition;
-        if (
-          targetInstructionPID === undefined ||
-          getInstructionColumnByPID(targetInstructionPID, functions) === null
-        ) {
+        if (targetColumn === null) {
           outputPosition = LabelPosition.Right;
         } else {
-          outputPosition = getArrowLabelPosition(
-            f.column,
-            getInstructionColumnByPID(targetInstructionPID, functions)!,
-          );
+          outputPosition = getArrowLabelPosition(f.column, targetColumn);
         }
         i.outputPositions.set(outp, outputPosition);
       });
@@ -457,7 +453,7 @@ export const assignInputOutputPositions = (
 export const calculateInstructionPositionsFromDOM = (
   container: HTMLElement | null,
   functions: ProcessFunction[],
-  getComponentColor: (component: string) => any,
+  getComponentColor: (component: string) => Color,
   getColumn: (func: ProcessFunction) => number,
   scale: number = 1,
 ): Map<number, InstructionPosition> => {

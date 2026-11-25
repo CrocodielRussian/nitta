@@ -13,7 +13,7 @@ import { AppContextProvider, type IAppContext } from "./AppContext";
 import { AppNavbar } from "./AppNavbar";
 import "app/App.scss";
 
-export type IAppProps = {};
+export type IAppProps = Record<string, never>;
 
 // IMPORTANT: the value of AppContext.Provider MUST be {this.state} so React can handle re-rendering appropriately.
 // It's sad, but it's the best option we have.

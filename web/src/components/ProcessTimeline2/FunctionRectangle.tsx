@@ -50,19 +50,19 @@ export const FunctionRectangle: FC<FunctionRectangleProps> = ({
   const getInstructionHighlightClass = (instructionId: number): string => {
     if (!isInstructionSelected && !isDataFlowSelected) return "";
 
-    if (isInstructionSelected) {
+    if (selectedInstructionId != null) {
       if (instructionId === selectedInstructionId)
         return "instruction-selected";
       if (
         getRelatedDataFlows &&
-        getRelatedDataFlows(selectedInstructionId!).length > 0
+        getRelatedDataFlows(selectedInstructionId).length > 0
       ) {
-        const relatedFlows = getRelatedDataFlows(selectedInstructionId!);
+        const relatedFlows = getRelatedDataFlows(selectedInstructionId);
         if (
           relatedFlows.some((flow) => {
             const [sourceId, targetId] = flow
               .split(":")
-              .map((id) => (id === "null" ? null : parseInt(id)));
+              .map((id) => (id === "null" ? null : parseInt(id, 10)));
             return sourceId === instructionId || targetId === instructionId;
           })
         ) {
@@ -72,8 +72,8 @@ export const FunctionRectangle: FC<FunctionRectangleProps> = ({
       return "";
     }
 
-    if (isDataFlowSelected && getRelatedInstructions) {
-      const relatedInstructions = getRelatedInstructions(selectedDataFlowId!);
+    if (selectedDataFlowId != null && getRelatedInstructions) {
+      const relatedInstructions = getRelatedInstructions(selectedDataFlowId);
       if (relatedInstructions.includes(instructionId)) {
         return "instruction-related";
       }
@@ -125,7 +125,7 @@ export const FunctionRectangle: FC<FunctionRectangleProps> = ({
             backgroundColor: fadeColor(bgColor, 0x15 / 255).toHexString(),
             color: bgColor.toHexString(),
             width: func.instructionMaxWidth + TEXT_PADDING,
-            height: `${headerMode === "inside" ? ROW_HEIGHT / 5 + "px" : "auto"}`,
+            height: `${headerMode === "inside" ? `${ROW_HEIGHT / 5}px` : "auto"}`,
           }}
         >
           <div className="function-name">

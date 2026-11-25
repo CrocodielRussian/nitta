@@ -149,7 +149,7 @@ export const ProcessTimelines2: FC = () => {
   const getRelatedDataFlows = useCallback(
     (instructionId: number): string[] => {
       return dataFlowConnections
-        .map((conn, idx) => {
+        .map((conn, _idx) => {
           if (
             conn.sourceId === instructionId ||
             conn.targetId === instructionId
@@ -166,7 +166,7 @@ export const ProcessTimelines2: FC = () => {
   const getRelatedInstructions = useCallback((dataFlowId: string): number[] => {
     const [sourceId, targetId] = dataFlowId
       .split(":")
-      .map((id) => (id === "null" ? null : parseInt(id)));
+      .map((id) => (id === "null" ? null : parseInt(id, 10)));
     const instructions = [];
     if (sourceId !== null) instructions.push(sourceId);
     if (targetId !== null) instructions.push(targetId);
@@ -260,8 +260,8 @@ export const ProcessTimelines2: FC = () => {
     ): Set<DataFlow> => {
       const dataFlows = new Set<DataFlow>();
 
-      const sourceInstructionIds = new Set<number>();
-      const targetInstructionIds = new Set<number>();
+      const _sourceInstructionIds = new Set<number>();
+      const _targetInstructionIds = new Set<number>();
 
       const getUnitNameByInstructionId = (instrId: number) => {
         for (const func of functions) {
@@ -281,7 +281,8 @@ export const ProcessTimelines2: FC = () => {
               const outputMap = new Map<string, string>();
               instr.sendsOutputsToPIDs.forEach((targetInstrId, varName) => {
                 const componentName = getUnitNameByInstructionId(targetInstrId);
-                outputMap.set(componentName!, varName);
+                if (componentName !== null)
+                  outputMap.set(componentName, varName);
               });
               if (outputMap.size > 0) {
                 dataFlows.add({
@@ -297,10 +298,12 @@ export const ProcessTimelines2: FC = () => {
                 inputVarName = varName;
               });
               if (inputId !== -1) {
+                const inputUnitName = getUnitNameByInstructionId(inputId);
+                if (inputUnitName === null) break;
                 const m = new Map<string, string>();
                 m.set(func.component, inputVarName);
                 dataFlows.add({
-                  source: getUnitNameByInstructionId(inputId)!,
+                  source: inputUnitName,
                   targetsWithVars: m,
                   net: "net1",
                 });
@@ -312,11 +315,14 @@ export const ProcessTimelines2: FC = () => {
       } else if (dataFlowId !== null) {
         for (const conn of dataFlowConnections) {
           if (`${conn.sourceId}:${conn.targetId}` === dataFlowId) {
-            const targetUnitName = getUnitNameByInstructionId(conn.targetId!)!;
+            if (conn.sourceId === null || conn.targetId === null) continue;
+            const targetUnitName = getUnitNameByInstructionId(conn.targetId);
+            const sourceUnitName = getUnitNameByInstructionId(conn.sourceId);
+            if (targetUnitName === null || sourceUnitName === null) continue;
             const m = new Map<string, string>();
             m.set(targetUnitName, conn.variableName);
             dataFlows.add({
-              source: getUnitNameByInstructionId(conn.sourceId!)!,
+              source: sourceUnitName,
               targetsWithVars: m,
               net: "net1",
             });
@@ -399,7 +405,7 @@ export const ProcessTimelines2: FC = () => {
     if (selectedDataFlowId !== null) {
       const [sourceId, targetId] = selectedDataFlowId
         .split(":")
-        .map((id) => (id === "null" ? null : parseInt(id)));
+        .map((id) => (id === "null" ? null : parseInt(id, 10)));
 
       const isSourceInFilteredFunctions =
         sourceId === null ||
@@ -477,7 +483,7 @@ export const ProcessTimelines2: FC = () => {
 
       let minTime = Math.min(...functionsArray.map((f) => f.startTime));
       const maxTime = Math.max(...functionsArray.map((f) => f.endTime));
-      if (!isFinite(minTime)) minTime = 0;
+      if (!Number.isFinite(minTime)) minTime = 0;
 
       const initialMostLeftSpaces = new Map<number, Map<number, number>>();
       for (let i = minTime - 2; i <= maxTime; i++) {
@@ -507,8 +513,8 @@ export const ProcessTimelines2: FC = () => {
       setError(null);
       api
         .getTimelines(selectedSid)
-        .then((timelinesResponse: any) => {
-          return api.getProcess(selectedSid).then((processResponse: any) => ({
+        .then((timelinesResponse) => {
+          return api.getProcess(selectedSid).then((processResponse) => ({
             timelines: timelinesResponse.data,
             process: processResponse.data,
           }));
@@ -517,12 +523,16 @@ export const ProcessTimelines2: FC = () => {
           parseProcessDataLocal(timelines, process);
           setLoading(false);
         })
-        .catch((err: any) => {
+        .catch((err: unknown) => {
           console.error("Error loading visualization data:", err);
+          const apiError = err as {
+            response?: { status?: number };
+            message?: string;
+          };
           const errorMsg =
-            err?.response?.status === 404
+            apiError?.response?.status === 404
               ? "No data available for this node"
-              : err?.message || "Unknown error";
+              : apiError?.message || "Unknown error";
           setError(`Failed to load visualization data: ${errorMsg}`);
           setLoading(false);
         });
@@ -549,16 +559,13 @@ export const ProcessTimelines2: FC = () => {
             <div className="label-buttons">
               {Array.from(new Set(functions.map((f) => f.component))).map(
                 (component) => {
-                  if (!selectedColorsRef.current.get(component)) return null;
+                  const colorKey = selectedColorsRef.current.get(component);
+                  if (!colorKey) return null;
                   return (
                     <ColorLabelButton
                       key={component}
                       componentName={component}
-                      color={
-                        COMPONENT_COLORS[
-                          selectedColorsRef.current.get(component)!
-                        ]
-                      }
+                      color={COMPONENT_COLORS[colorKey]}
                       enabled={enabledUnits.has(component)}
                       onToggle={handleUnitToggle}
                     />
@@ -633,17 +640,15 @@ export const ProcessTimelines2: FC = () => {
                       functions
                         .filter((f) => f.component === component)
                         .map((fun) => {
-                          if (!selectedColorsRef.current.get(fun.component))
-                            return null;
+                          const colorKey = selectedColorsRef.current.get(
+                            fun.component,
+                          );
+                          if (!colorKey) return null;
                           return (
                             <ColorLabelButton
                               key={fun.label}
                               componentName={fun.label}
-                              color={
-                                COMPONENT_COLORS[
-                                  selectedColorsRef.current.get(fun.component)!
-                                ]
-                              }
+                              color={COMPONENT_COLORS[colorKey]}
                               enabled={enabledFunctions.has(fun.label)}
                               onToggle={handleFunctionToggle}
                             />

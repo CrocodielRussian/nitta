@@ -6,7 +6,7 @@ import "./AppNavbar.scss";
 
 import { AppNavbarButtons } from "./AppNavbarButtons";
 
-export type IAppNavbarProps = {};
+export type IAppNavbarProps = Record<string, never>;
 
 export const AppNavbar: FC<IAppNavbarProps> = (_props) => {
   return (

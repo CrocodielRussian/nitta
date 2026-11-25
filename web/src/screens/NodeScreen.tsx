@@ -4,9 +4,9 @@ import { MicroarchitectureView } from "components/MicroarchitectureView";
 import { TreeInfoView } from "components/TreeInfoView";
 import { type FC, useContext } from "react";
 
-export type INodeScreenProps = {};
+export type INodeScreenProps = Record<string, never>;
 
-export const NodeScreen: FC<INodeScreenProps> = (props) => {
+export const NodeScreen: FC<INodeScreenProps> = (_props) => {
   const { selectedSid } = useContext(AppContext) as IAppContext;
 
   if (!selectedSid) return <pre> synthesis is not selected </pre>;

@@ -3,7 +3,6 @@ import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -184,7 +183,7 @@ export const UnitTimeline: FC<Props> = ({
       for (let t = timelineConfig.minTime; t <= timelineConfig.maxTime; t++) {
         globalLeft = Math.max(
           globalLeft,
-          prevBorders.get(t)! + leftWidths.get(t)!,
+          (prevBorders.get(t) ?? 0) + (leftWidths.get(t) ?? 0),
         );
       }
 
@@ -210,7 +209,7 @@ export const UnitTimeline: FC<Props> = ({
           parentMaxTimeMap.set(parent.name, -1);
           parentColumn.style.left = `${globalLeft}px`;
         }
-        if (parentMaxTimeMap.get(parent.name)! < maxTime) {
+        if ((parentMaxTimeMap.get(parent.name) ?? -1) < maxTime) {
           parentColumn.style.height = `${(maxTime - timelineConfig.minTime + 2) * ROW_HEIGHT}px`;
           parentMaxTimeMap.set(parent.name, maxTime);
         }
@@ -227,7 +226,7 @@ export const UnitTimeline: FC<Props> = ({
       const width = elem.getBoundingClientRect().width / scale;
 
       for (let t = timelineConfig.minTime; t <= timelineConfig.maxTime; t++) {
-        prevBorders.set(t, globalLeft + width + rightWidths.get(t)!);
+        prevBorders.set(t, globalLeft + width + (rightWidths.get(t) ?? 0));
       }
     });
 

@@ -82,7 +82,9 @@ export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   }
 
   function stepNumber(row: Row) {
-    return props.reverse ? synthesisHistory!.length - row.index : row.index + 1;
+    return props.reverse && synthesisHistory
+      ? synthesisHistory.length - row.index
+      : row.index + 1;
   }
 
   function stepColumn(onUpdateNid: (sid: Sid) => void): ColumnDef<Node> {
@@ -122,19 +124,17 @@ export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   if (synthesisHistory == null) return <pre>LOADING...</pre>;
 
   return (
-    <>
-      <Table
-        name="History"
-        history={synthesisHistory}
-        columns={[
-          stepColumn(appContext.setSid),
-          textColumn("decision type", (n: Node) => n.decision.tag, 160),
-          textColumn("description", (n: Node) => {
-            if (n.sid === "-") return <>INITIAL STATE</>;
-            return showDecision(n.decision);
-          }),
-        ]}
-      />
-    </>
+    <Table
+      name="History"
+      history={synthesisHistory}
+      columns={[
+        stepColumn(appContext.setSid),
+        textColumn("decision type", (n: Node) => n.decision.tag, 160),
+        textColumn("description", (n: Node) => {
+          if (n.sid === "-") return <>INITIAL STATE</>;
+          return showDecision(n.decision);
+        }),
+      ]}
+    />
   );
 };

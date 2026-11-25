@@ -30,10 +30,9 @@ export const DataFlowOverlay: FC<DataFlowOverlayProps> = ({
   selectedInstructionId,
   selectedDataFlowId,
   onDataFlowSelect,
-  getRelatedInstructions,
 }) => {
   const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const [svgWidth, setSvgWidth] = React.useState<string>("100%");
+  const [_svgWidth, setSvgWidth] = React.useState<string>("100%");
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -139,7 +138,7 @@ export const DataFlowOverlay: FC<DataFlowOverlayProps> = ({
         />
       ))}
       {/* render all arrow paths underneath */}
-      {dataFlowConnections.map((connection, idx) => {
+      {dataFlowConnections.map((connection, _idx) => {
         const source = instructionPositions.get(connection.sourceId);
         const target = instructionPositions.get(connection.targetId);
 
@@ -175,18 +174,13 @@ export const DataFlowOverlay: FC<DataFlowOverlayProps> = ({
         );
       })}
       {/* render all arrow labels on top */}
-      {dataFlowConnections.map((connection, idx) => {
+      {dataFlowConnections.map((connection, _idx) => {
         const source = instructionPositions.get(connection.sourceId);
         const target = instructionPositions.get(connection.targetId);
 
         if (!source && !target) return null;
 
-        const props = getArrowProps(
-          source!,
-          target!,
-          0,
-          connection.variableName,
-        );
+        const props = getArrowProps(source, target, 0, connection.variableName);
 
         const highlightClass = getDataFlowHighlightClass(
           connection.sourceId,

@@ -221,7 +221,7 @@ export const FunctionTimeline: FC<FunctionTimelineProps> = ({
             Math.min(lastAffectedRowIndex, b)
           ) {
             const neighbourRightBorderPosition =
-              funcLeftPositions.get(f.pID)! + f.width;
+              (funcLeftPositions.get(f.pID) ?? 0) + f.width;
             for (let i: number = f.startTime; i <= f.endTime; i++)
               leftOccupiedPositionsPerRow.set(
                 i,
@@ -257,14 +257,14 @@ export const FunctionTimeline: FC<FunctionTimelineProps> = ({
         i.inputs.forEach((l) => {
           if (i.inputPositions.get(l) === LabelPosition.Left) {
             const lastPos = leftOccupiedPositionsPerRow.get(i.startTime);
-            const nextPos = lastPos! + estimateArrowTextWidth(l);
+            const nextPos = (lastPos ?? 0) + estimateArrowTextWidth(l);
             leftOccupiedPositionsPerRow.set(i.startTime, nextPos);
           }
         });
         i.outputs.forEach((l) => {
           if (i.outputPositions.get(l) === LabelPosition.Left) {
             const lastPos = leftOccupiedPositionsPerRow.get(i.startTime);
-            const nextPos = lastPos! + estimateArrowTextWidth(l);
+            const nextPos = (lastPos ?? 0) + estimateArrowTextWidth(l);
             leftOccupiedPositionsPerRow.set(i.startTime, nextPos);
           }
         });

@@ -14,7 +14,7 @@ import "components/Graphviz.scss";
  * Component to display target process by GraphViz.
  */
 
-export type IProcessViewProps = {};
+export type IProcessViewProps = Record<string, never>;
 
 export const ProcessView: FC<IProcessViewProps> = (_props) => {
   const { selectedSid } = useContext(AppContext) as IAppContext;

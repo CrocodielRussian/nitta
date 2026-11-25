@@ -133,8 +133,8 @@ function renderMicroarchitectureDot(
     net.units.forEach((unit: UnitData) => {
       const name = `${net.networkTag}_${unit.unitTag}`;
       units.push(name);
-      if (unitColors && unitColors.has(unit.unitTag)) {
-        const colorKey = unitColors.get(unit.unitTag)!;
+      const colorKey = unitColors?.get(unit.unitTag);
+      if (colorKey) {
         let color = COMPONENT_COLORS[colorKey as keyof typeof COMPONENT_COLORS];
         let fontColor = color;
         let fadedColor = fadeColor(color, 0x15 / 255);
@@ -156,7 +156,7 @@ function renderMicroarchitectureDot(
         }
 
         let colorProperties = `color="${color.toHexString()}"; style="filled"; fillcolor="${fadedColor.toHexString()}"; fontcolor="${fontColor.toHexString()}"; tooltip="${name}"`;
-        if (highligthedUnits && highligthedUnits.has(unit.unitTag)) {
+        if (highligthedUnits?.has(unit.unitTag)) {
           colorProperties = `${colorProperties}; penwidth=3;`;
         }
 
@@ -185,11 +185,11 @@ function renderMicroarchitectureDot(
 
       endpoints[unit.unitTag].sources.forEach((e) => {
         lines.push(`  ${name} -> "${e}";`);
-        vars.push(`"` + e + `"`);
+        vars.push(`"${e}"`);
       });
       endpoints[unit.unitTag].targets.forEach((e) => {
         lines.push(`  "${e}" -> ${name};`);
-        vars.push(`"` + e + `"`);
+        vars.push(`"${e}"`);
       });
     });
   });

@@ -39,7 +39,7 @@ export const TimelineView: FC<TimelineProps> = ({
     point.forEach((p) => {
       const id: number = p.pID;
       highlight_tmp.current.push(p.pID);
-      data!.verticalRelations.forEach((e) => {
+      data?.verticalRelations.forEach((e) => {
         const up = e[0],
           down = e[1];
         if (highlight_tmp.up.indexOf(up) === -1) {
@@ -153,7 +153,7 @@ function viewpoint2string(view: ViewPointID, n: number): string {
     const s = view.level;
     return s + spaces(n - s.length);
   }
-  const s = view.component + "@" + view.level;
+  const s = `${view.component}@${view.level}`;
   return spaces(n - s.length) + s;
 }
 
