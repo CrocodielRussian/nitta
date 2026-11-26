@@ -8,7 +8,7 @@ import { api } from "services/HaskellApiService";
 import { CHART_COLOR_PALLETE } from "utils/color";
 import "components/Graphviz.scss";
 
-export type ITreeInfoViewProps = {};
+export type ITreeInfoViewProps = Record<string, never>;
 
 export const TreeInfoView: FC<ITreeInfoViewProps> = (_props) => {
   const treeInfoRequest = useApiRequest({

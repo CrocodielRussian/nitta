@@ -83,7 +83,7 @@ export const ProcessScreen: FC = () => {
           <hr />
           <div className="squeeze upRelation">upper related:</div>
           <div className="x-scrollable">
-            {highlight.up.map((e, i) =>
+            {highlight.up.map((e, _i) =>
               pIdIndex !== null && pIdIndex[e] !== undefined ? (
                 <div key={pIdIndex[e].pID} className="squeeze">
                   - {pIdIndex[e].pInfo}
@@ -163,6 +163,6 @@ function resortTimeline(data: ProcessTimelines<number>) {
   extract((e) => e.level === "EndPoint");
   section("# Intructions:");
   extract((e) => e.component.length === 0);
-  extract((e) => true);
+  extract((_e) => true);
   return result;
 }

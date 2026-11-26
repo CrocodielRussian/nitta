@@ -3,25 +3,27 @@ import { JsonView } from "components/JsonView";
 import { type FC, useContext, useEffect, useState } from "react";
 import { api } from "services/HaskellApiService";
 
-export type IDebugScreenProps = {};
+export type IDebugScreenProps = Record<string, never>;
 
-export const DebugScreen: FC<IDebugScreenProps> = (props) => {
+export const DebugScreen: FC<IDebugScreenProps> = (_props) => {
   const { selectedSid } = useContext(AppContext) as IAppContext;
 
-  const [debugInfo, setDebugInfo] = useState<any | null>(null);
+  const [debugInfo, setDebugInfo] = useState<object | null>(null);
   useEffect(() => {
     api
       .getDebugInfo(selectedSid)
-      .then((response: any) => setDebugInfo(response.data))
-      .catch((err: any) => console.error(err));
+      .then((response) => setDebugInfo(response.data))
+      .catch((err: unknown) => console.error(err));
   }, [selectedSid]);
 
-  const [synthesisNodeData, setSynthesisNodeData] = useState<any | null>(null);
+  const [synthesisNodeData, setSynthesisNodeData] = useState<object | null>(
+    null,
+  );
   useEffect(() => {
     api
       .getNode(selectedSid)
-      .then((response: any) => setSynthesisNodeData(response.data))
-      .catch((err: any) => console.error(err));
+      .then((response) => setSynthesisNodeData(response.data))
+      .catch((err: unknown) => console.error(err));
   }, [selectedSid]);
 
   return (
@@ -32,7 +34,7 @@ export const DebugScreen: FC<IDebugScreenProps> = (props) => {
             <h3>Current node</h3>
             <JsonView value={synthesisNodeData} />
             <h3>Debug info</h3>
-            <JsonView value={debugInfo} />
+            <JsonView value={debugInfo ?? {}} />
           </div>
         ) : (
           <pre> Updating... </pre>

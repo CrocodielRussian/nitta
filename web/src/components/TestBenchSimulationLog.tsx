@@ -22,7 +22,7 @@ export const TestBenchSimulationLog: FC<ITestBenchSimulationLogProps> = ({
     const cntx: Record<string, string> = { i: i.toString() };
     for (const key in logSim) {
       if (funSim[key] === logSim[key]) cntx[key] = logSim[key].toString();
-      else cntx[key] = funSim[key] + " != " + logSim[key];
+      else cntx[key] = `${funSim[key]} != ${logSim[key]}`;
     }
     cntxs.push(cntx);
   }

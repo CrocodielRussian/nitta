@@ -78,10 +78,10 @@ export const IntermediateView: FC<IIntermediateViewProps> = (props) => {
 };
 
 interface DotOptions {
-  [key: string]: any;
+  [key: string]: string | number;
 }
 
-function isString(obj: any) {
+function isString(obj: unknown) {
   return typeof obj === "string" || obj instanceof String;
 }
 
@@ -91,7 +91,7 @@ function renderDotOptions(options: DotOptions) {
   for (key in options) {
     const representation: string = isString(options[key])
       ? `"${options[key]}"`
-      : options[key];
+      : String(options[key]);
     result.push(`${key}=${representation}`);
   }
   return `[${result.join("; ")}]`;
@@ -121,7 +121,7 @@ function renderGraphJsonToDot(
     // "rankdir=LR"
   ];
   const nodes: string[] = json.nodes.map((node) => {
-    const dotOptions: any = {
+    const dotOptions: DotOptions = {
       label: node.label,
       style: isFunctionBound(state.bindeFuns, node) ? "line" : "dashed",
     };
@@ -137,13 +137,13 @@ function renderGraphJsonToDot(
       });
 
       if (unitColors && matchedUnitFunctionName) {
-        const colorKey = unitColors.get(
-          functionToUnitMapping.get(matchedUnitFunctionName)!,
-        )!;
-        let color = COMPONENT_COLORS[colorKey as keyof typeof COMPONENT_COLORS];
-        let fontColor = color;
-        let fadedColor = fadeColor(color, 0x15 / 255);
-        if (color) {
+        const unitName = functionToUnitMapping.get(matchedUnitFunctionName);
+        const colorKey = unitName && unitColors.get(unitName);
+        const baseColor = colorKey && COMPONENT_COLORS[colorKey];
+        if (baseColor) {
+          let color = baseColor;
+          let fontColor = color;
+          let fadedColor = fadeColor(color, 0x15 / 255);
           if (!enabledFunctions?.has(matchedUnitFunctionName)) {
             color = new Color({
               r: color.obj.r,
@@ -165,17 +165,14 @@ function renderGraphJsonToDot(
           dotOptions.fontcolor = fontColor.toHexString();
           dotOptions.tooltip = matchedUnitFunctionName;
 
-          if (
-            highlightedFunctions &&
-            highlightedFunctions.has(matchedUnitFunctionName)
-          ) {
+          if (highlightedFunctions?.has(matchedUnitFunctionName)) {
             dotOptions.penwidth = 3;
           }
         }
       }
     }
 
-    return node.id + " " + renderDotOptions(dotOptions);
+    return `${node.id} ${renderDotOptions(dotOptions)}`;
   });
   function isTransfered(v: string): boolean {
     return state.transferedVars.indexOf(v) >= 0;
@@ -201,7 +198,7 @@ function renderGraphJsonToDot(
   });
 
   const edges = json.edges.map((edge) => {
-    const edgeOptions: any = {
+    const edgeOptions: DotOptions = {
       label: edge.label,
       style: isTransfered(edge.label) ? "line" : "dashed",
       dir: "both",
@@ -215,11 +212,11 @@ function renderGraphJsonToDot(
           : "odot",
     };
 
-    if (highlightedDataFlows && highlightedDataFlows.has(edge.label)) {
+    if (highlightedDataFlows?.has(edge.label)) {
       edgeOptions.penwidth = 3;
     }
 
-    return `${edge.from} -> ${edge.to} ` + renderDotOptions(edgeOptions);
+    return `${edge.from} -> ${edge.to} ${renderDotOptions(edgeOptions)}`;
   });
 
   lines.push(...nodes);

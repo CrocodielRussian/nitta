@@ -22,14 +22,51 @@ export interface ISynthesisHistoryProps {
   reverse: boolean;
 }
 
+const style = {
+  fontWeight: 600,
+  width: "100%",
+};
+
+function Table(props: {
+  name: string;
+  columns: ColumnDef<Node>[];
+  history: Node[];
+}) {
+  const table = useReactTable({
+    data: props.history,
+    columns: props.columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  if (props.history.length === 0)
+    return (
+      <small>
+        <pre style={style}>{props.name}: NOTHING</pre>
+      </small>
+    );
+  return (
+    <small style={style}>
+      <pre className="squeze h5">{props.name}</pre>
+      <table>
+        <tbody>
+          {table.getRowModel().rows.map((row) => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <br />
+    </small>
+  );
+}
 export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   const appContext = useContext(AppContext) as IAppContext;
   const [synthesisHistory, setHistory] = useState<Node[]>();
-  const style = {
-    fontWeight: 600,
-    width: "100%",
-  };
-
   useEffect(() => {
     api
       .getRootPath(appContext.selectedSid)
@@ -43,46 +80,10 @@ export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
       .catch((err: AxiosError) => console.log(err));
   }, [appContext.selectedSid, props.reverse]);
 
-  function Table(props: {
-    name: string;
-    columns: ColumnDef<Node>[];
-    history: Node[];
-  }) {
-    const table = useReactTable({
-      data: props.history,
-      columns: props.columns,
-      getCoreRowModel: getCoreRowModel(),
-    });
-
-    if (props.history.length === 0)
-      return (
-        <small>
-          <pre style={style}>{props.name}: NOTHING</pre>
-        </small>
-      );
-    return (
-      <small style={style}>
-        <pre className="squeze h5">{props.name}</pre>
-        <table>
-          <tbody>
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <br />
-      </small>
-    );
-  }
-
   function stepNumber(row: Row) {
-    return props.reverse ? synthesisHistory!.length - row.index : row.index + 1;
+    return props.reverse && synthesisHistory
+      ? synthesisHistory.length - row.index
+      : row.index + 1;
   }
 
   function stepColumn(onUpdateNid: (sid: Sid) => void): ColumnDef<Node> {
@@ -122,19 +123,17 @@ export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   if (synthesisHistory == null) return <pre>LOADING...</pre>;
 
   return (
-    <>
-      <Table
-        name="History"
-        history={synthesisHistory}
-        columns={[
-          stepColumn(appContext.setSid),
-          textColumn("decision type", (n: Node) => n.decision.tag, 160),
-          textColumn("description", (n: Node) => {
-            if (n.sid === "-") return <>INITIAL STATE</>;
-            return showDecision(n.decision);
-          }),
-        ]}
-      />
-    </>
+    <Table
+      name="History"
+      history={synthesisHistory}
+      columns={[
+        stepColumn(appContext.setSid),
+        textColumn("decision type", (n: Node) => n.decision.tag, 160),
+        textColumn("description", (n: Node) => {
+          if (n.sid === "-") return <>INITIAL STATE</>;
+          return showDecision(n.decision);
+        }),
+      ]}
+    />
   );
 };

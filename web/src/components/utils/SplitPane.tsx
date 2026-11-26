@@ -37,7 +37,7 @@ const SplitPaneInner: FC<SplitPaneInnerProps> = ({
   );
   const [isLeftHidden, setIsLeftHidden] = useState(false);
   const [isRightHidden, setIsRightHidden] = useState(false);
-  const lastSplitPercentage = useRef(initialSplitPercentage);
+  const _lastSplitPercentage = useRef(initialSplitPercentage);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const isResizing = useRef(false);

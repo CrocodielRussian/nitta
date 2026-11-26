@@ -24,6 +24,7 @@ import type {
   NetworkDesc,
   NodeView,
   Process,
+  ProcessTimelines,
   Relation,
   ShortNodeView,
   Step,
@@ -72,7 +73,7 @@ export type MicroarchitectureData = MicroarchitectureDesc<string>;
 export type NetworkData = NetworkDesc<string>;
 export type UnitData = UnitDesc<string>;
 
-export function synthesize<T extends Array<any>>(
+export function synthesize<T extends unknown[]>(
   context: IAppContext,
   requestJob: (...args: T) => AxiosPromise,
   ...args: T
@@ -105,13 +106,14 @@ export const api = {
     jsAPI.getNodeBySidMicroarchitecture(sid),
   getIntermediateView: (sid: Sid): AxiosPromise<IntermediateGraph> =>
     jsAPI.getNodeBySidIntermediateView(sid),
-  getTimelines: (sid: Sid): AxiosPromise<any> =>
+  getTimelines: (sid: Sid): AxiosPromise<ProcessTimelines<number>> =>
     jsAPI.getNodeBySidProcessTimelines(sid),
   getProcess: (sid: Sid): AxiosPromise<ProcessData> =>
     jsAPI.getNodeBySidProcess(sid),
   getEndpoints: (sid: Sid): AxiosPromise<UnitEndpointsData[]> =>
     jsAPI.getNodeBySidEndpoints(sid),
-  getDebugInfo: (sid: Sid): AxiosPromise<any> => jsAPI.getNodeBySidDebug(sid),
+  getDebugInfo: (sid: Sid): AxiosPromise<object> =>
+    jsAPI.getNodeBySidDebug(sid),
   runTestBench: (
     sid: Sid,
     name: string,

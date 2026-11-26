@@ -1,8 +1,5 @@
 import { type FC, useEffect, useRef } from "react";
-import type {
-  DataFlow,
-  IMicroarchitectureViewProps,
-} from "../MicroarchitectureView";
+import type { IMicroarchitectureViewProps } from "../MicroarchitectureView";
 import { MicroarchitectureView } from "../MicroarchitectureView";
 
 export type IClickableMicroarchitectureViewProps =
@@ -30,8 +27,8 @@ export const ClickableMicroarchitectureView: FC<
       const nodes = svg.querySelectorAll(".node");
 
       nodes.forEach((node) => {
-        if ((node as any).__clickBound) return;
-        (node as any).__clickBound = true;
+        if (node.hasAttribute("data-click-bound")) return;
+        node.setAttribute("data-click-bound", "true");
 
         const link = node.querySelector("a");
         let tooltip = link?.getAttribute("title");

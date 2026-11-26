@@ -39,21 +39,27 @@ export const TestBenchScreen: FC = () => {
     );
   }
 
+  if (testBenchDump === null) {
+    return (
+      <div className="m-3 text-black-50">No testbench data available.</div>
+    );
+  }
+
   return (
     <div className="m-3">
       <h3>Status:</h3>
-      <pre> {JSON.stringify(testBenchDump!.tbStatus)} </pre>
+      <pre> {JSON.stringify(testBenchDump.tbStatus)} </pre>
       <hr />
       <h3>Compiler output:</h3>
-      <pre className="squeeze">{testBenchDump!.tbCompilerDump}</pre>
+      <pre className="squeeze">{testBenchDump.tbCompilerDump}</pre>
       <hr />
       <h3>Simulation output:</h3>
-      <pre className="squeeze">{testBenchDump!.tbSimulationDump}</pre>
+      <pre className="squeeze">{testBenchDump.tbSimulationDump}</pre>
       <hr />
       <h3>Simulation data:</h3>
       <TestBenchSimulationLog
-        functional={testBenchDump!.tbFunctionalSimulationLog}
-        logical={testBenchDump!.tbLogicalSimulationLog}
+        functional={testBenchDump.tbFunctionalSimulationLog}
+        logical={testBenchDump.tbLogicalSimulationLog}
       />
     </div>
   );

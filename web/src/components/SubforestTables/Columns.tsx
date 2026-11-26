@@ -57,7 +57,7 @@ export function decisionColumn(): ColumnDef<Node> {
 export function textColumn(
   columnName: string,
   f: (e: Node) => string | number | Interval<number> | ReactElement,
-  maxWidth?: number,
+  _maxWidth?: number,
   wrap?: boolean,
 ): ColumnDef<Node> {
   let textColStyle = style;
@@ -183,12 +183,12 @@ export function showDecision(decision: DecisionView): ReactElement {
   else if (decision.tag === "ResolveDeadlockView")
     return showResolveDeadlock(decision);
   else if (decision.tag === "AllocationView") return showAllocation(decision);
-  else throw new Error("Unkown decision type: " + decision.tag);
+  else throw new Error(`Unkown decision type: ${decision.tag}`);
 }
 
 export function showBinds(decision: GroupBind): ReactElement {
   const binds = Object.keys(decision.bindGroup).map((uTag: string) => {
-    const fs = decision.bindGroup[uTag]!;
+    const fs = decision.bindGroup[uTag] ?? [];
     return (
       <div key={uTag}>
         <strong>{uTag}</strong> <Icon.ArrowLeft />
@@ -232,7 +232,7 @@ export function showDataflow(decision: Dataflow): ReactElement {
 export function showBreakLoop(decision: BreakLoop): ReactElement {
   return (
     <div>
-      {"output: " + decision.outputs.join(", ") + " input: " + decision.input}
+      {`output: ${decision.outputs.join(", ")} input: ${decision.input}`}
     </div>
   );
 }
