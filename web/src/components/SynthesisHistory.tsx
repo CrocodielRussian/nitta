@@ -22,6 +22,11 @@ export interface ISynthesisHistoryProps {
   reverse: boolean;
 }
 
+const style = {
+  fontWeight: 600,
+  width: "100%",
+};
+
 function Table(props: {
   name: string;
   columns: ColumnDef<Node>[];
@@ -62,11 +67,6 @@ function Table(props: {
 export const SynthesisHistory: FC<ISynthesisHistoryProps> = (props) => {
   const appContext = useContext(AppContext) as IAppContext;
   const [synthesisHistory, setHistory] = useState<Node[]>();
-  const style = {
-    fontWeight: 600,
-    width: "100%",
-  };
-
   useEffect(() => {
     api
       .getRootPath(appContext.selectedSid)
